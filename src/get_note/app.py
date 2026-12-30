@@ -12,6 +12,7 @@ but is NEVER written to logs — only the noteId is logged.
 from __future__ import annotations
 
 import datetime as dt
+from decimal import Decimal
 import json
 import logging
 import os
@@ -77,8 +78,8 @@ def lambda_handler(event: dict, context) -> dict:
             # Plaintext metadata (tags were stored unencrypted by design).
             "tags": sorted({str(t) for t in item.get("tags", set())}),
             "expiresAt": (
-                dt.datetime.fromtimestamp(expires, dt.timezone.utc).isoformat()
-                if isinstance(expires, (int, float)) else None
+                dt.datetime.fromtimestamp(float(expires), dt.timezone.utc).isoformat()
+                if isinstance(expires, (int, float, Decimal)) else None
             ),
         },
     )

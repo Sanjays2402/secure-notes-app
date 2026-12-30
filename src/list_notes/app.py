@@ -21,6 +21,7 @@ from __future__ import annotations
 import base64
 import binascii
 import datetime as dt
+from decimal import Decimal
 import json
 import logging
 import os
@@ -104,10 +105,10 @@ def _public_item(item: dict) -> dict:
         "createdAt": item.get("createdAt", ""),
         "tags": sorted({str(t) for t in item.get("tags", set())}),
         "expiresAt": (
-            dt.datetime.fromtimestamp(expires, dt.timezone.utc).isoformat()
-            if isinstance(expires, (int, float)) else None
+            dt.datetime.fromtimestamp(float(expires), dt.timezone.utc).isoformat()
+            if isinstance(expires, (int, float, Decimal)) else None
         ),
-        "ciphertextBytes": item.get("ciphertextBytes", 0),
+        "ciphertextBytes": int(item.get("ciphertextBytes", 0)),
     }
 
 
