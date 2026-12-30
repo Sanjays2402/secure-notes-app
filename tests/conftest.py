@@ -6,6 +6,7 @@ test module imports the handlers.
 """
 
 import base64
+from decimal import Decimal
 import os
 import sys
 
@@ -52,6 +53,10 @@ class FakeKMS:
         return {"Plaintext": CiphertextBlob[len(self.PREFIX):], "KeyId": "test"}
 
 
+def _numeric_fields(item):
+    return {k: Decimal(v) if type(v) is int else v for k, v in item.items()}
+
+
 class FakeTable:
     def __init__(self):
         self.items = {}
@@ -69,7 +74,7 @@ class FakeTable:
 
     def get_item(self, Key):  # noqa: N803
         item = self.items.get(Key["noteId"])
-        return {"Item": item} if item else {}
+        return {"Item": _numeric_fields(item)} if item else {}
 
     def delete_item(self, Key, ConditionExpression=None):  # noqa: N803
         if (ConditionExpression == "attribute_exists(noteId)"
@@ -90,7 +95,7 @@ class FakeTable:
             start = keys.index(after) + 1 if after in keys else 0
         page_keys = keys[start:(start + Limit) if Limit else None]
         resp = {
-            "Items": [self.items[k] for k in page_keys],
+            "Items": [_numeric_fields(self.items[k]) for k in page_keys],
             "Count": len(page_keys),
         }
         if start + len(page_keys) < len(keys):

@@ -158,3 +158,19 @@ def test_bad_next_token_400():
 def test_responses_carry_cors_headers():
     resp, _ = _list()
     assert resp["headers"]["Access-Control-Allow-Origin"] == "*"
+
+
+def test_dynamodb_numeric_metadata():
+    from get_note import app as get_app
+
+    note_id = _create(expiresAt="2099-01-01T00:00:00Z")
+    resp, data = _list()
+    assert resp["statusCode"] == 200
+    note = data["notes"][0]
+    assert isinstance(note["ciphertextBytes"], int)
+    assert note["ciphertextBytes"] == fake_table().items[note_id]["ciphertextBytes"]
+    assert note["expiresAt"] == "2099-01-01T00:00:00+00:00"
+
+    resp = get_app.lambda_handler({"pathParameters": {"id": note_id}}, None)
+    assert resp["statusCode"] == 200
+    assert json.loads(resp["body"])["expiresAt"] == note["expiresAt"]
